@@ -104,9 +104,27 @@
         function render() {
             goalInput.value = state.goal;
             counterText.textContent = `Завершено сессий: ${state.count}`;
-            historyList.innerHTML = state.history.slice(0, 5).map(item =>
-                `<div class="history-item"><span>${item.goal}</span><span style="color:#a6e3a1">${item.time}</span></div>`
-            ).join('');
+                        historyList.replaceChildren();
+            if (state.history.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'subtitle';
+                empty.style.marginTop = '12px';
+                empty.textContent = 'Пока нет завершённых сессий — введите цель и нажмите Enter.';
+                historyList.append(empty);
+            } else {
+                for (const item of state.history.slice(0, 5)) {
+                    const row = document.createElement('div');
+                    row.className = 'history-item';
+                    const goalEl = document.createElement('span');
+                    goalEl.textContent = item.goal;
+                    const timeEl = document.createElement('span');
+                    timeEl.style.color = '#a6e3a1';
+                    timeEl.textContent = item.time;
+                    row.append(goalEl, timeEl);
+                    historyList.append(row);
+                }
+            }
+
 
             clearInterval(timerId);
             if (state.active) {
@@ -160,12 +178,15 @@
             save();
             render();
         });
+        goalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') focusBtn.click();
+        });
 
         load();
     </script>
     <button id="export-btn" style="margin-top: 10px;">Экспорт статистики</button>
 <script>
-  function downloadStats(content) {
+    function downloadStats(content) {
     const file = new Blob([content], { type: 'text/plain' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(file);
@@ -173,7 +194,8 @@
     link.click();
   }
 
-  document.getElementById('export-btn').onclick = () => downloadStats(document.body.innerText);
+  document.getElementById('export-btn').onclick = () => downloadStats(formatExport(state));
+
 </script>
 </body>
 </html>

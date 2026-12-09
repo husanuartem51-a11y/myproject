@@ -34,5 +34,14 @@
     );
   }
 
-  return { MAX_LEN, formatSec, validateGoal, isValidState };
+  function formatExport(currentState) {
+    const history = Array.isArray(currentState?.history) ? currentState.history : [];
+    if (history.length === 0) {
+      return 'FocusChain: завершённых сессий пока нет.';
+    }
+    const lines = history.map((item, idx) => `${idx + 1}. ${item.goal} — ${item.time}`);
+    return `FocusChain — завершено сессий: ${currentState.count ?? history.length}\n` + lines.join('\n');
+  }
+
+  return { MAX_LEN, formatSec, validateGoal, isValidState, formatExport };
 });

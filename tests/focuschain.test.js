@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { formatSec, validateGoal, isValidState } = require('../focuschain.js');
+const { formatSec, validateGoal, isValidState, formatExport } = require('../focuschain.js');
 
 test('formatSec форматирует время и гасит мусорные значения', () => {
   assert.equal(formatSec(0), '00:00');
@@ -24,6 +24,13 @@ test('isValidState проверяет структуру сохранения', 
   assert.equal(isValidState({ count: 1, active: false, goal: '', history: [] }), true);
   assert.equal(isValidState({ count: -1, active: false, goal: '', history: [] }), false);
   assert.equal(isValidState(null), false);
+});
+
+test('formatExport формирует пустое состояние и список сессий', () => {
+  assert.match(formatExport({ count: 0, history: [] }), /пока нет/i);
+  const out = formatExport({ count: 1, history: [{ goal: 'Практикум 7', time: '00:25' }] });
+  assert.match(out, /завершено сессий: 1/i);
+  assert.match(out, /1\. Практикум 7 — 00:25/);
 });
 
 test('index.html содержит нужные элементы и валидный JS в inline-скриптах', () => {
